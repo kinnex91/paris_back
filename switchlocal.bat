@@ -1,0 +1,2 @@
+copy "C:\Users\kinne\project-bolt-sb1-z1xx8q\front-bolt-betting\.env local" "C:\Users\kinne\project-bolt-sb1-z1xx8q\front-bolt-betting\.env" 
+copy "C:\Users\kinne\paris_api\.env local" "C:\Users\kinne\paris_api\.env"

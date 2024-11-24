@@ -22,11 +22,14 @@ export class Match {
   @Column({ nullable: true, default: null })
   finalScoreB: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0.50 })
   quoteTeamA: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2 , default: 3.33 })
   quoteTeamB: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2 , default: 5 })
+  quoteDraw: number;
 
   @Column({ type: 'timestamp' })
   dateMatch: Date;
