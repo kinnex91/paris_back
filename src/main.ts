@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { OddsService } from './fetch/OddsService';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -39,6 +40,11 @@ async function bootstrap() {
     next();
   });
 
+   // Récupérer l'instance d'OddsService
+   const oddsService = app.get(OddsService);
+
+   // Appeler fetchOddsFromAPI au démarrage
+   await oddsService.fetchOddsFromAPI();
 
   await app.listen(15004);
 }

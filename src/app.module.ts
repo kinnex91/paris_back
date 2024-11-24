@@ -5,12 +5,17 @@ import { JwtModule } from '@nestjs/jwt';
 
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
-
 import { TournamentModule } from './modules/tournaments/tournament.module';
 import { ChampionshipDaysModule } from './modules/championshipDays/championshipDays.module';
 import { MatchesModule } from './modules/matches/matches.module';
 import { BetsModule } from './modules/bets/bets.module';
 import { ConfigurationsModule } from './modules/configurations/configurations.module';
+
+import { Market } from './entities/paris/v1/Market';
+import { Bookmaker } from './entities/paris/v1/Bookmaker';
+import { Match } from './entities/paris/v1/Match';
+import { Tournament } from './entities/paris/v1/Tournament';
+import { OddsService } from './fetch/OddsService';
 
 @Module({
   imports: [
@@ -27,11 +32,13 @@ import { ConfigurationsModule } from './modules/configurations/configurations.mo
       entities: [__dirname + '/entities/paris/v1/**/**.{ts,js}'],
       synchronize: true,
     }),
+    TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament]), // Enregistrez vos entités ici
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'defaultSecretKey',
       signOptions: { expiresIn: '1h' },
     }),
 
+    // Modules spécifiques à l'application
     AuthModule,
     TournamentModule,
     ChampionshipDaysModule,
@@ -40,5 +47,7 @@ import { ConfigurationsModule } from './modules/configurations/configurations.mo
     ConfigurationsModule,
     UsersModule,
   ],
+  providers: [OddsService], // OddsService est un provider
+  exports: [OddsService], // OddsService est exporté si nécessaire ailleurs
 })
 export class AppModule {}

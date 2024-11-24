@@ -476,7 +476,7 @@ const hashedPassword = crypto.createHash('sha256').update(newGuid).digest('hex')
             };
 
 
-            await transporter.sendMail(mailOptions);
+             transporter.sendMail(mailOptions);
 
         } catch (error) {
             console.log(`### Fatal error in ${methodName}`);

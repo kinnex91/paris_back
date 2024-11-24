@@ -1,0 +1,157 @@
+import axios from 'axios';
+import { Injectable } from '@nestjs/common';
+import { Match } from 'src/entities/paris/v1/Match';
+import { Repository } from 'typeorm';
+import { Bookmaker } from 'src/entities/paris/v1/Bookmaker';
+import { Market } from 'src/entities/paris/v1/Market';
+import { Cron } from '@nestjs/schedule';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Tournament } from 'src/entities/paris/v1/Tournament';
+import * as dotenv from 'dotenv';
+dotenv.config();
+
+@Injectable()
+export class OddsService {
+
+
+
+    @Cron('0 0 */12 * * *') // Toutes les deux heures :)
+    async updateOdds() {
+        console.log('Fetching latest odds...');
+        await this.fetchOddsFromAPI();
+    }
+
+    
+    private readonly apiUrl =
+        'https://api.the-odds-api.com/v4/sports/soccer_france_ligue_one/odds';
+    private readonly apiKey = ''+ process.env.ODDS_API_KEY;
+    private readonly regions = 'eu';
+
+    constructor(
+        @InjectRepository(Market)
+        private readonly marketRepository: Repository<Market>,
+        @InjectRepository(Bookmaker)
+        private readonly bookmakerRepository: Repository<Bookmaker>,
+        @InjectRepository(Match)
+        private readonly matchRepository: Repository<Match>,
+        @InjectRepository(Tournament)
+        private readonly tournamentRepository: Repository<Tournament>,
+    ) { }
+
+    async fetchOddsFromAPI() {
+        try {
+            const geturl = `${this.apiUrl}?apiKey=${this.apiKey}&regions=${this.regions}`;
+            console.log(`go getch ${geturl}`);
+            const response = await axios.get(geturl);
+            const oddsData = response.data;
+            await this.importOddsData(oddsData); // Appelle la méthode pour traiter les données
+        } catch (error) {
+            console.error('### Fatal Error fetching odds from API:', error.message);
+            //throw new Error('Failed to fetch odds from API');
+        }
+    }
+
+    async importOddsData(data: any) {
+        try {
+          for (const matchData of data) {
+            let match = await this.matchRepository.findOne({
+              where: { teamA: matchData.home_team, teamB: matchData.away_team },
+              relations: ['markets', 'markets.bookmaker'],
+            });
+
+            let tournament = await this.tournamentRepository.findOne({ where: {  id:1 } });
+            if(!tournament)
+                return;
+
+            if (!match) {
+              match = new Match();
+              match.teamA = matchData.home_team;
+              match.teamB = matchData.away_team;
+              match.quoteTeamA = 1;
+              match.quoteTeamB = 1;
+              match.tournament = tournament;
+              match.dateMatch = new Date(matchData.commence_time);
+              match.markets = [];
+              match=  await this.matchRepository.save(match);
+              console.log('mtach inserted with id '+match.id);
+            } else {
+              match.dateMatch = new Date(matchData.commence_time);
+            }
+      
+            for (const bookmakerData of matchData.bookmakers) {
+              let bookmaker = await this.bookmakerRepository.findOne({
+                where: { name: bookmakerData.title },
+              });
+      
+              if (!bookmaker) {
+                bookmaker = new Bookmaker();
+                bookmaker.name = bookmakerData.title;
+                await this.bookmakerRepository.save(bookmaker);
+      
+                // Re-fetch to ensure we have its ID
+                bookmaker = await this.bookmakerRepository.findOne({
+                  where: { name: bookmakerData.title },
+                });
+              }
+      
+              if(!bookmaker)
+                continue;
+
+              if(!bookmakerData.markets)
+                continue;
+
+              for (const marketData of bookmakerData.markets) {
+                let market = match.markets.find(
+                  (m) => m.key === marketData.key && m.bookmaker.name === bookmakerData.title,
+                );
+      
+                if (!market) {
+                  market = new Market();
+                  market.key = marketData.key;
+                  market.bookmaker = bookmaker;
+                  market.match = match;
+                }
+      
+                if (!marketData.outcomes || marketData.outcomes.length === 0) {
+                  console.warn(`Skipping market with no outcomes: ${marketData.key}`);
+                  continue;
+                }
+      
+                market.outcomes = marketData.outcomes.map((outcome) => ({
+                  name: outcome.name,
+                  price: outcome.price,
+                }));
+      
+                console.log('Saving market:', market);
+      
+                // Explicit save or update
+                if (market.id) {
+                  await this.marketRepository.update(market.id, market);
+                } else {
+                  await this.marketRepository.save(market);
+                }
+      
+                if (!match.markets.some((m) => m.id === market.id)) {
+                  match.markets.push(market);
+                }
+              }
+            }
+      
+            console.log('Saving match:', match);
+      
+            // Save the match with its markets
+            await this.matchRepository.save(match);
+          }
+      
+          console.log('Odds data imported successfully');
+        } catch (error) {
+          console.error('Error importing odds data:', error.message, error.stack);
+          throw new Error('Failed to import odds data');
+        }
+      }
+      
+      
+      
+      
+      
+}
