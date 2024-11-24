@@ -67,8 +67,8 @@ export class OddsService {
               match = new Match();
               match.teamA = matchData.home_team;
               match.teamB = matchData.away_team;
-              match.quoteTeamA = 1;
-              match.quoteTeamB = 1;
+              match.quoteTeamA = 1,0;
+              match.quoteTeamB = 1,0;
               match.tournament = tournament;
               match.dateMatch = new Date(matchData.commence_time);
               match.markets = [];

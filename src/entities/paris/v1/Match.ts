@@ -1,4 +1,4 @@
-import { Entity, BeforeInsert,PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, Timestamp } from 'typeorm';
+import { Entity, BeforeInsert,PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, Timestamp, Double} from 'typeorm';
 import { ChampionshipDay } from './ChampionshipDay';
 import { Bet } from './Bet';
 import { Tournament } from './Tournament';
@@ -22,10 +22,10 @@ export class Match {
   @Column({ nullable: true, default: null })
   finalScoreB: number;
 
-  @Column()
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   quoteTeamA: number;
 
-  @Column()
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   quoteTeamB: number;
 
   @Column({ type: 'timestamp' })
