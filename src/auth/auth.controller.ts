@@ -28,6 +28,11 @@ export class AuthController {
         return this.authService.register(body);
     }
 
+    @Post('registerv3')
+    registerv3(@Body() body: {user: User;  token: string}) {
+        return this.authService.registerv3(body.user, body.token);
+    }
+
     @Post('login')
     login(@Body() body: { email: string; password: string }) {
         if(body.email == null || body.email ==='undefined' || body.email ==='')
