@@ -22,6 +22,7 @@ import { LoggerUtils } from '../utils/LoggerUtils';
 import * as jwt from 'jsonwebtoken';
 import axios from 'axios';
 import { CustomUnauthorizedException } from './exceptions/CustomUnauthorizedException ';
+import { AuthMailGenerator } from './mailtemplate/auth.mailgenerator';
 
 dotenv.config();
 
@@ -32,6 +33,7 @@ export class AuthService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     private readonly jwtService: JwtService,
+    private readonly authMailGenerator: AuthMailGenerator,
   ) { }
 
   private readonly jwtSecret = "" + process.env.SECRET
@@ -125,6 +127,7 @@ export class AuthService {
         console.log(`Delta time (ms): ${deltaInscriptionDate}`);
         console.log(`Delta time (minutes): ${deltaInscriptionDate / 60000}`);
         
+       
         if (!user.isEmailVerified) {
           if (deltaInscriptionDate > 1000 * 60 * 30) {
             user.emailVerificationToken = uuidv4();
@@ -315,7 +318,7 @@ export class AuthService {
 
   }
 
-
+  
   // Méthode d'enregistrement (register)
   async registerv3(createUserDto: User, token: string): Promise<User> {
 
@@ -367,7 +370,10 @@ export class AuthService {
     return this.userRepository.save(newUser);
   }
 
-
+   isValidUUIDv4(uuid: string): boolean {
+    const uuidv4Regex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    return uuidv4Regex.test(uuid);
+  }
 
   async authenticateGoogleUser(credential: string) {
     // Step 1: Verify the Google token with Google's API
@@ -517,42 +523,7 @@ export class AuthService {
         from: process.env.MAIL_NOREPLY,
         to: email,
         subject: 'Vérification de l\'email / Email Verification',
-        html: `
-                    <div style="font-family: Arial, sans-serif; font-size: 16px; color: #333;">
-                        
-                        <!-- Bloc en français -->
-                        <h3>Vérification de votre adresse email</h3>
-                        <p>Bonjour,</p>
-                        <p>Merci de vous être inscrit. Veuillez vérifier votre adresse email en cliquant sur le lien ci-dessous :</p>
-                        <a href="${verificationUrl}" 
-                           style="display: inline-block; background-color: #007bff; color: white; text-decoration: none; padding: 10px 15px; border-radius: 5px;">
-                            Vérifier mon adresse email
-                        </a>
-                        <p>Si le bouton ne fonctionne pas, vous pouvez copier et coller le lien suivant dans votre navigateur :</p>
-                        <p><a href="${verificationUrl}" style="color: #007bff;">${verificationUrl}</a></p>
-                        
-                        <hr style="margin: 20px 0;">
-                        
-                        <!-- Bloc en anglais -->
-                        <h3>Email Verification</h3>
-                        <p>Hello,</p>
-                        <p>Thank you for signing up. Please verify your email address by clicking on the link below:</p>
-                        <a href="${verificationUrl}" 
-                           style="display: inline-block; background-color: #007bff; color: white; text-decoration: none; padding: 10px 15px; border-radius: 5px;">
-                            Verify my email address
-                        </a>
-                        <p>If the button does not work, you can copy and paste the following link into your browser:</p>
-                        <p><a href="${verificationUrl}" style="color: #007bff;">${verificationUrl}</a></p>
-                        
-                        <hr style="margin: 20px 0;">
-                        
-                        <!-- Note d'information -->
-                        <p style="font-size: 12px; color: #888;">
-                            Si vous n'avez pas demandé cette inscription, ignorez cet email.<br>
-                            If you did not request this registration, please ignore this email.
-                        </p>
-                    </div>
-                `,
+        html: this.authMailGenerator.generateMailSendVerification(verificationUrl),
       };
 
 
@@ -567,6 +538,8 @@ export class AuthService {
 
     }
   }
+
+
 
   // Méthode pour vérifier l'email
   async verifyEmail(token: string): Promise<void> {
@@ -587,6 +560,44 @@ export class AuthService {
 
       user.isEmailVerified = true;
       user.emailVerificationToken = token; // Supprimer le token après la vérification
+
+      await this.userRepository.save(user);
+    } catch (error) {
+      console.log(`### Fatal error in ${methodName}`);
+      console.log(error);
+      throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
+
+    }
+  }
+
+  // Méthode pour renvoyer un nouveau mot de passe
+  async resetPassword(email: string, token: string, password: string, clientIp: string): Promise<void> {
+
+    const methodName = LoggerUtils.getCurrentMethodName(this, this.resetPassword);
+
+    try {
+
+      console.log(`## Debug start ${methodName}`);
+
+
+
+      const user = await this.userRepository.findOne({ where: { forgotPasswordVerificationToken: token } });
+
+      if (!user) {
+        console.log(`#### Crtitical token is not valid for password reset link ? try be hacked by a bot ? IP client in x-forward header is ${clientIp}?`);
+        throw new BadRequestException('Error.');
+      }
+
+      
+      if ( ! (email == user.email)) {
+        console.log(`#### Crtitical email provide by forms to change the password do not correspond to user.email found in database for this change password token ? try be hacked by a bot ? IP client in x-forward header is ${clientIp}?`);
+        throw new BadRequestException('Error.');
+      }
+
+      // Hash du mot de passe
+      const hashedPassword = await this.hashPassword(password);
+      user.password = hashedPassword;
+      
 
       await this.userRepository.save(user);
     } catch (error) {
@@ -635,6 +646,125 @@ export class AuthService {
     } catch (error) {
       console.log(error.message);
       throw new UnauthorizedException('Token JWT invalide ou expiré');
+    }
+  }
+
+  
+  // Méthode d'enregistrement (register)
+  async sendVerifypasswordAndValidateCapatcha(email: string, captchaToken: string, clientIp: string) {
+
+    const methodName = LoggerUtils.getCurrentMethodName(this, this.register);
+
+
+    try {
+
+      console.log("### start sendVerifypasswordAndValidateCapatcha");
+
+      //Fix-Z003 deport verifyCaptcha in cotroller
+      if(!this.verifyCaptcha(captchaToken)){
+
+        console.log(`#### Crtitical token is not valid ? try be hacked by a bot ? IP client in x-forward header is ${clientIp}?`);
+        return new HttpException('Eroor. Contact site administrator', HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+        
+      const user = await this.userRepository.findOneBy({ email });
+      console.log('Utilisateur trouvé. Try to send forgot password link to :', user);
+
+
+
+      // Vérification de l'email
+      if (!isEmail(email)) {
+        console.log('Invalid email');
+        return new HttpException('Error. Contact site administrator', HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+
+    
+      if (!user) {
+        console.log(`###Crtitical By ip : ${clientIp} Invalid user in sendVerifypasswordAndValidateCapatcha but tken regenrate password is but found but seems to have the good uuiDv4 format`);
+        throw new BadRequestException('Error');
+      }
+
+
+      user.forgotPasswordTokenGenerationCount = user.forgotPasswordTokenGenerationCount+1; // Supprimer le token après la vérification
+      user.forgotPasswordVerificationToken = uuidv4();
+      const savedUser = await this.userRepository.save(user);
+
+
+      await this.userRepository.save(user);
+
+
+      this.sendForgotPassworResetLinkBydEmail(email,user.forgotPasswordVerificationToken,clientIp );
+
+      return HttpStatus.OK;
+
+    } catch (error) {
+      console.log(`### Fatal error in ${methodName}`);
+      console.log(error);
+      throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+
+
+
+  }
+
+  
+   // Méthode pour envoyer l'email de validation
+   async sendForgotPassworResetLinkBydEmail(email: string, token: string, clientIp: string): Promise<void> {
+
+    const methodName = LoggerUtils.getCurrentMethodName(this, this.sendForgotPassworResetLinkBydEmail);
+
+    try {
+
+      console.log(`## Debug start ${methodName}`);
+
+
+
+      const transporter = nodemailer.createTransport({
+        host: process.env.MAIL_HOST,
+        port: process.env.MAIL_IMAP_PORT,
+        secure: true,
+        auth: {
+          user: process.env.MAIL_NOREPLY,
+          pass: "j" + process.env.MAIL_PASSWORD,
+        },
+        tls: {
+          rejectUnauthorized: false,
+        },
+      });
+
+      const verificationUrl = process.env.FRONTEND_URL + `/verifyPasswordResetLink?token=${token}`;
+
+      const mailOptions = {
+        from: process.env.MAIL_NOREPLY,
+        to: email,
+        subject: 'Forgot passwordLink',
+        html: this.authMailGenerator.generateMailSendPasswordResetLink(verificationUrl),
+      };
+
+
+      
+
+      const user = await this.userRepository.findOne({ where: { forgotPasswordVerificationToken: token } });
+
+      if (!user) {
+        console.log(`#### Crtitical token is not valid for password reset link ? try be hacked by a bot ? IP client in x-forward header is ${clientIp}?`);
+        throw new BadRequestException('Error.');
+      }
+
+      user.forgotPasswordTokenGenerationCount = user.forgotPasswordTokenGenerationCount+1;
+      user.emailVerificationToken = token; // Supprimer le token après la vérification
+
+      
+      transporter.sendMail(mailOptions);
+
+    } catch (error) {
+      console.log(`### Fatal error in ${methodName}`);
+      console.log(error);
+      const user = await this.getUserFromToken(token);
+      console.log(`# Debug error in ${methodName} when send reset password by email for ${user.email}`);
+      throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
+
     }
   }
 

@@ -1,13 +1,22 @@
-import { Req, BadRequestException, Body, Controller, Get, Headers, Post, Query, UnauthorizedException, UseGuards } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { User } from "../entities/paris/v1/User";
+import {
+    Req,
+    BadRequestException,
+    Body,
+    Controller,
+    Get,
+    Headers,
+    Post,
+    Query,
+    UnauthorizedException,
+    UseGuards,
+  } from '@nestjs/common';
+  import { AuthService } from './auth.service';
+  import { User } from '../entities/paris/v1/User';
+  import { AuthGuard } from '@nestjs/passport';
+  import { Request } from 'express'; // Import the Request type for better typing
+  import * as dotenv from 'dotenv';
 
-import { AuthGuard } from '@nestjs/passport';
-import { JwtService } from '@nestjs/jwt';
-
-
-import * as dotenv from 'dotenv';
-dotenv.config();
+  dotenv.config();
 
 @Controller('auth')
 export class AuthController {
@@ -108,5 +117,61 @@ export class AuthController {
     return await this.authService.authenticateGoogleUser(credential);
   }
 
+
+  @Post('send-verifypassword-and-validate-capatcha')
+  async sendVerifypasswordAndValidateCapatcha(
+    @Body() body: { email: string; token: string },
+    @Req() req: Request, // Inject the request object
+  ) {
+    if (!body.email) {
+      throw new BadRequestException('Email is required');
+    }
+    if (!body.token) {
+      throw new BadRequestException('Captcha token is required');
+    }
+
+    // Extract the IP address from the request object
+    const clientIp: string =
+  (Array.isArray(req.headers['x-forwarded-for'])
+    ? req.headers['x-forwarded-for'][0]
+    : req.headers['x-forwarded-for']) || req.connection.remoteAddress || '';
+
+    console.log(`Request received from IP to regenerate a password link: ${clientIp}`);
+
+    // Log the IP and pass it to the service layer if needed
+    return await this.authService.sendVerifypasswordAndValidateCapatcha(body.email, body.token, clientIp);
+  }
+
+
   
+  @Get('protectedRoot-change-password')
+  async changePassword(
+    @Body() body: { email: string; token: string, password : string, captchaToken : string },
+    @Req() req: Request, // Inject the request object
+  ) {
+
+    //FEATURES-Z002 Verify captchaToken by backend.
+
+    // Extract the IP address from the request object
+    const clientIp: string =
+  (Array.isArray(req.headers['x-forwarded-for'])
+    ? req.headers['x-forwarded-for'][0]
+    : req.headers['x-forwarded-for']) || req.connection.remoteAddress || '';
+
+    if (!this.authService.isValidUUIDv4(body.token)) {
+        console.log(`### Error in Request received from IP to change a password with the front page : ${clientIp}`);
+        throw new BadRequestException('Error.');
+      }
+    
+
+      console.log(`Request received from IP to regenerate change a password with the change password link token: ${clientIp}`);
+
+    // Log the IP and pass it to the service layer if needed
+    return await this.authService.resetPassword(body.email, body.token,body.password, clientIp);
+  }
+
 }
+
+  
+  
+

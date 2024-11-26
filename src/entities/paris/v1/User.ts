@@ -31,6 +31,11 @@ export class User {
   @Column({ nullable: true, default:0  })
   emailVerificationToken: string;
   
+  @Column({ nullable: true, default:0  })
+  forgotPasswordVerificationToken: string;
+
+  @Column({ nullable: false, default:0  })
+  forgotPasswordTokenGenerationCount: number;
 
   @OneToMany(() => Bet, (bet) => bet.user)
   bets: Bet[];
