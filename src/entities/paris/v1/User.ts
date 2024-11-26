@@ -31,7 +31,7 @@ export class User {
   @Column({ nullable: true, default:0  })
   emailVerificationToken: string;
   
-  @Column({ nullable: true, default:0  })
+  @Column({ nullable: true, default:'4566s54df65sdf654fsd46ds456f46s5dfsd456'  })
   forgotPasswordVerificationToken: string;
 
   @Column({ nullable: false, default:0  })

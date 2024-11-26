@@ -571,7 +571,7 @@ export class AuthService {
   }
 
   // Méthode pour renvoyer un nouveau mot de passe
-  async resetPassword(email: string, token: string, password: string, clientIp: string): Promise<void> {
+  async resetPassword(email: string, token: string, password: string, clientIp: string) {
 
     const methodName = LoggerUtils.getCurrentMethodName(this, this.resetPassword);
 
@@ -597,9 +597,11 @@ export class AuthService {
       // Hash du mot de passe
       const hashedPassword = await this.hashPassword(password);
       user.password = hashedPassword;
-      
+      user.forgotPasswordVerificationToken = await this.hashPassword(hashedPassword+token)
 
       await this.userRepository.save(user);
+
+      return { code : 200 , message: 'Password changed succesfully, please reconnect' };
     } catch (error) {
       console.log(`### Fatal error in ${methodName}`);
       console.log(error);
@@ -660,7 +662,7 @@ export class AuthService {
 
       console.log("### start sendVerifypasswordAndValidateCapatcha");
 
-      //Fix-Z003 deport verifyCaptcha in cotroller
+      //Fix-Z003 deport verifyCaptcha in
       if(!this.verifyCaptcha(captchaToken)){
 
         console.log(`#### Crtitical token is not valid ? try be hacked by a bot ? IP client in x-forward header is ${clientIp}?`);
@@ -687,10 +689,10 @@ export class AuthService {
 
       user.forgotPasswordTokenGenerationCount = user.forgotPasswordTokenGenerationCount+1; // Supprimer le token après la vérification
       user.forgotPasswordVerificationToken = uuidv4();
-      const savedUser = await this.userRepository.save(user);
+     await this.userRepository.save(user);
 
 
-      await this.userRepository.save(user);
+      
 
 
       this.sendForgotPassworResetLinkBydEmail(email,user.forgotPasswordVerificationToken,clientIp );

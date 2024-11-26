@@ -8,6 +8,7 @@ import { Cron } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Tournament } from 'src/entities/paris/v1/Tournament';
 import * as dotenv from 'dotenv';
+import { MatchApiCodeResult } from 'src/entities/paris/v1/MatchApiCodeResult ';
 dotenv.config();
 
 @Injectable()
@@ -41,10 +42,10 @@ export class OddsService {
     async fetchOddsFromAPI() {
         try {
             const geturl = `${this.apiUrl}?apiKey=${this.apiKey}&regions=${this.regions}`;
-            console.log(`go getch ${geturl}`);
+            console.log(`go getch ${geturl} is bypassed`);
             const response = await axios.get(geturl);
             const oddsData = response.data;
-            await this.importOddsData(oddsData); // Appelle la méthode pour traiter les données
+            //await this.importOddsData(oddsData); // Appelle la méthode pour traiter les données
         } catch (error) {
             console.error('### Fatal Error fetching odds from API:', error.message);
             //throw new Error('Failed to fetch odds from API');
@@ -151,8 +152,45 @@ export class OddsService {
         }
       }
       
-      
-      
-      
+      // go getch https://api.the-odds-api.com/v4/sports/soccer_france_ligue_one/scores?apiKey=d761c392f3a9fa7dcf8dbb5aac0eb6dc&regions=eu&date=date=2024-11-24T00:00:00Z is bypassed
+//https://api.the-odds-api.com/v4/sports/soccer_france_ligue_one/scores?apiKey=d761c392f3a9fa7dcf8dbb5aac0eb6dc
+//https://api.the-odds-api.com/v4/historical/sports/soccer_france_ligue_one/events?apiKey=d761c392f3a9fa7dcf8dbb5aac0eb6dc
+//https://api.the-odds-api.com/v4/historical/sports/soccer_france_ligue_one/events?apiKey=d761c392f3a9fa7dcf8dbb5aac0eb6dc&commenceTimeFrom2024-09-01T00:00:00Z&date=2024-11-24T00:00:00Z
+      private readonly apiUrlResults =
+      'https://api.the-odds-api.com/v4/sports/soccer_france_ligue_one/scores';
+
+      async fetchResultsFromAPI() {
+        try {
+            const geturl = `${this.apiUrlResults}?apiKey=${this.apiKey}&regions=${this.regions}`;
+            console.log(`go getch ${geturl} is bypassed`);
+            const response = await axios.get(geturl);
+            const oddsData = response.data;
+            //await this.importOddsData(oddsData); // Appelle la méthode pour traiter les données
+        } catch (error) {
+            console.error('### Fatal Error fetching odds from API:', error.message);
+            //throw new Error('Failed to fetch odds from API');
+        }
+    }
+
+
+async mapJsonToMatchApiCodeResult(json: any): Promise<MatchApiCodeResult> {
+  const match = new MatchApiCodeResult();
+
+  match.id = json.id;
+  match.sport_key = json.sport_key;
+  match.sport_title = json.sport_title;
+  match.commence_time = new Date(json.commence_time);
+  match.completed = json.completed;
+  match.home_team = json.home_team;
+  match.away_team = json.away_team;
+  match.home_team_score_str = json.scores.find(score => score.name === json.home_team)?.score || null;
+  match.away_team_score_str = json.scores.find(score => score.name === json.away_team)?.score || null;
+  match.home_team_score = parseInt(json.scores.find(score => score.name === json.home_team)?.score) || 0;
+  match.away_team_score = parseInt(json.scores.find(score => score.name === json.away_team)?.score) || 0;
+  match.last_update = new Date(json.last_update);
+
+  return match;
+}
+
       
 }

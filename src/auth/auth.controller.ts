@@ -120,14 +120,19 @@ export class AuthController {
 
   @Post('send-verifypassword-and-validate-capatcha')
   async sendVerifypasswordAndValidateCapatcha(
-    @Body() body: { email: string; token: string },
+    @Body() body: { email: string; captchaToken: string },
     @Req() req: Request, // Inject the request object
   ) {
     if (!body.email) {
       throw new BadRequestException('Email is required');
     }
-    if (!body.token) {
+    if (!body.captchaToken) {
+      
       throw new BadRequestException('Captcha token is required');
+
+      //throw new BadRequestException('Fonction will be implented soon (appproximatively in ends of november 2024 ...)');
+    }else{
+        //FEATURES-XXX003 coder la validation du cpatch sur l'api goole
     }
 
     // Extract the IP address from the request object
@@ -139,12 +144,12 @@ export class AuthController {
     console.log(`Request received from IP to regenerate a password link: ${clientIp}`);
 
     // Log the IP and pass it to the service layer if needed
-    return await this.authService.sendVerifypasswordAndValidateCapatcha(body.email, body.token, clientIp);
+    return await this.authService.sendVerifypasswordAndValidateCapatcha(body.email, body.captchaToken, clientIp);
   }
 
 
   
-  @Get('protectedRoot-change-password')
+  @Post('protectedRoot-change-password')
   async changePassword(
     @Body() body: { email: string; token: string, password : string, captchaToken : string },
     @Req() req: Request, // Inject the request object
