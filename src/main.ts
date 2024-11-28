@@ -47,15 +47,19 @@ async function bootstrap() {
 
   try {
     // Fetch sports data
-    const sportsData = await oddsService.fetchSportsFromAPI();
+    let sportsData = await oddsService.fetchSportsFromAPI();
     if (sportsData) {
       await sportService.importSportsData(sportsData);
-
+  
       // For each sport, fetch events data
       for (const sport of sportsData) {
         try {
-          if(sport.key== 'soccer_korea_kleague1')
-            console.log('carefull debug break is false mode prod on');//;continue;
+          
+          if(sport.key!= 'soccer_korea_kleague1')
+            continue;
+
+          //if(sport.key== 'soccer_korea_kleague1')
+            //console.log('carefull debug break is false mode prod on');//;continue;
 
           const existingSport = await sportService.findOne(sport.key); // Use service, not repository directly
           if (existingSport) {
@@ -66,7 +70,7 @@ async function bootstrap() {
               console.log('get score for ' + existingSport.key);
               const scoreData = await oddsService.fetchScoreFromAPI(existingSport.key);
               console.log('logging score data jus fetched')
-              console.log(scoreData);
+              //console.log('#debug#datalog#'+scoreData);
               if (scoreData) {
                 await eventService.updateScores(scoreData);
 
@@ -82,7 +86,7 @@ async function bootstrap() {
           //break;
         } catch (error) {
           console.error('### Critical Error during data initialization:', error.message);
-          console.log(sport)
+          //console.log('#debug#datalog#'+sport)
         }
       }
     } else {

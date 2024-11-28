@@ -14,4 +14,10 @@ export class Bookmaker {
 
   @OneToMany(() => Market, (market) => market.bookmaker)
   markets: Market[];
+
+  @Column({ nullable: true, default: null })
+  nameanj: string; // Lien vers le bookmaker s'il est fourni
+
+  //@Column({ nullable: true, default: null })
+  //categories: string[]; // Lien vers le bookmaker s'il est fourni
 }

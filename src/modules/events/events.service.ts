@@ -106,7 +106,7 @@ export class EventService {
     if (events.length === 0) {
       console.warn('No events found in the database.');
     } else {
-      console.log('Events fetched successfully:', events);
+      console.log('###fine#Events fetched successfully');
     }
   
     return events;
@@ -163,7 +163,7 @@ export class EventService {
   async updateScores(scoreData: any[]): Promise<void> {
     try {
       console.log('go updateScores');
-      console.log('Received scoreData:', scoreData);
+      //console.log("#data#debug" +'Received scoreData:', scoreData);
   
       if (!Array.isArray(scoreData)) {
         throw new Error('Invalid scoreData: Expected an array of event objects.');
@@ -175,7 +175,7 @@ export class EventService {
           throw new Error('Invalid eventData: Missing id property.');
         }
   
-        console.log('Processing update for event ID:', eventData.id);
+        //console.log("#data#debug" +'Processing update for event ID:', eventData.id);
   
         const { id, completed, scores, last_update } = eventData;
   
@@ -225,7 +225,7 @@ export class EventService {
         // Save the updated event and scores
         await this.eventRepository.save(event);
   
-        console.log(`Scores updated successfully for event ID: ${id}`);
+        console.log("#data#debug" +`Scores updated successfully for event ID: ${id}`);
       }
     } catch (error) {
       console.error('Error updating scores:', error.message);

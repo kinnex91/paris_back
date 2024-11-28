@@ -25,6 +25,7 @@ import { SportService } from './modules/sports/sport.service';
 import { EventService } from './modules/events/events.service';
 import { Score } from './entities/paris/v1/Score';
 import { EventController } from './modules/events/events.controller';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { EventController } from './modules/events/events.controller';
       entities: [__dirname + '/entities/paris/v1/**/**.{ts,js}'],
       synchronize: true,
     }),
+    ScheduleModule.forRoot(),
     TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament, Sport, Event, Score]),
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'defaultSecretKey',

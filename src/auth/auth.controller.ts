@@ -47,7 +47,7 @@ export class AuthController {
         if(body.email == null || body.email ==='undefined' || body.email ==='')
             throw new BadRequestException('username is required');
 
-        console.log(body.email + ' try to log on');
+        console.log('#info#datalog#'+body.email + ' try to log on');
         return this.authService.login(body.email, body.password);
     }
 

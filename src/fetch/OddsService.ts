@@ -9,6 +9,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Tournament } from 'src/entities/paris/v1/Tournament';
 import * as dotenv from 'dotenv';
 import { MatchApiCodeResult } from 'src/entities/paris/v1/MatchApiCodeResult ';
+import { SportService } from 'src/modules/sports/sport.service';
+import { EventService } from 'src/modules/events/events.service';
 dotenv.config();
 
 @Injectable()
@@ -16,11 +18,8 @@ export class OddsService {
 
 
 
-    @Cron('0 0 */12 * * *') // Toutes les deux heures :)
-    async updateOdds() {
-        console.log('Fetching latest odds...');
-        await this.fetchOddsFromAPI();
-    }
+
+   
 
     
     private readonly apiUrl =
@@ -75,7 +74,7 @@ export class OddsService {
               match.dateMatch = new Date(matchData.commence_time);
               match.markets = [];
               match=  await this.matchRepository.save(match);
-              console.log('mtach inserted with id '+match.id);
+              console.log('#debug#datalog#'+'mtach inserted with id '+match.id);
             } else {
               match.dateMatch = new Date(matchData.commence_time);
             }
@@ -124,7 +123,7 @@ export class OddsService {
                   price: outcome.price,
                 }));
       
-                console.log('Saving market:', market);
+                console.log('#debug#datalog#'+'Saving market:', market);
       
                 // Explicit save or update
                 if (market.id) {
@@ -139,7 +138,7 @@ export class OddsService {
               }
             }
       
-            console.log('Saving match:', match);
+            console.log('#debug#datalog#'+'Saving match:', match);
       
             // Save the match with its markets
             await this.matchRepository.save(match);
@@ -204,7 +203,7 @@ async fetchSportsFromAPI() {
       console.log(`go getch ${geturl} is bypassed`);
       const response = await axios.get(geturl);
       const sportsData = response.data;
-      console.log(response.data);
+      //console.log("#data#debug" + response.data);
       return sportsData;
 
       //return null;
