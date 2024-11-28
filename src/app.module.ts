@@ -10,22 +10,23 @@ import { ChampionshipDaysModule } from './modules/championshipDays/championshipD
 import { MatchesModule } from './modules/matches/matches.module';
 import { BetsModule } from './modules/bets/bets.module';
 import { ConfigurationsModule } from './modules/configurations/configurations.module';
+import { SportModule } from './modules/sports/sport.module';
+import { EventModule } from './modules/events/events.module';
 
 import { Market } from './entities/paris/v1/Market';
 import { Bookmaker } from './entities/paris/v1/Bookmaker';
 import { Match } from './entities/paris/v1/Match';
 import { Tournament } from './entities/paris/v1/Tournament';
-import { OddsService } from './fetch/OddsService';
+import { Sport } from './entities/paris/v1/Sport';
+import { Event } from './entities/paris/v1/Event';
 
-import { SportModule } from './modules/sports/sport.module';
+import { OddsService } from './fetch/OddsService';
 import { SportService } from './modules/sports/sport.service';
-import { Sport } from 'src/entities/paris/v1/Sport';
+import { EventService } from './modules/events/events.service';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot({
       type: 'mysql',
       host: process.env.DB_HOST,
@@ -36,23 +37,22 @@ import { Sport } from 'src/entities/paris/v1/Sport';
       entities: [__dirname + '/entities/paris/v1/**/**.{ts,js}'],
       synchronize: true,
     }),
-    TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament, Sport]), // Enregistrez vos entités ici
+    TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament, Sport, Event]),
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'defaultSecretKey',
       signOptions: { expiresIn: '1h' },
     }),
-
-    // Modules spécifiques à l'application
     AuthModule,
+    UsersModule,
     TournamentModule,
     ChampionshipDaysModule,
     MatchesModule,
     BetsModule,
     ConfigurationsModule,
-    UsersModule,
     SportModule,
+    EventModule,
   ],
-  providers: [OddsService,SportService], // OddsService est un provider
-  exports: [OddsService,SportService], // OddsService est exporté si nécessaire ailleurs
+  providers: [OddsService, SportService, EventService],
+  exports: [OddsService, SportService,EventService],
 })
 export class AppModule {}

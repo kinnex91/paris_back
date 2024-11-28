@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { OddsService } from './fetch/OddsService';
 import { SportService } from './modules/sports/sport.service';
+import { EventService } from './modules/events/events.service';
 
 
 async function bootstrap() {
@@ -39,22 +40,38 @@ async function bootstrap() {
     next();
   });
 
-  // Get OddsService instance
+  // Fetch and import data
   const oddsService = app.get(OddsService);
-
-  // Call fetchOddsFromAPI at startup
-  await oddsService.fetchOddsFromAPI();
-
-  // Get SportService instance
   const sportService = app.get(SportService);
+  const eventService = app.get(EventService);
 
-  // Fetch and import sports data
-  const sportsData = await oddsService.fetchSportsFromAPI();
-  if (sportsData) {
-    await sportService.importSportsData(sportsData);
-  } else {
-    console.error('Failed to fetch sports data');
+  try {
+    // Fetch sports data
+    const sportsData = await oddsService.fetchSportsFromAPI();
+    if (sportsData) {
+      await sportService.importSportsData(sportsData);
+
+      // For each sport, fetch events data
+      for (const sport of sportsData) {
+        const existingSport = await sportService.findOne(sport.key); // Use service, not repository directly
+        if (existingSport) {
+          const eventsData = await oddsService.fetchEventsFromAPI(existingSport.key);
+          if (eventsData) {
+            await eventService.importEventsData(eventsData);
+          
+          } else {
+            console.error(`Failed to fetch events data for sport: ${existingSport.key}`);
+          }
+        }
+        break;
+      }
+    } else {
+      console.error('Failed to fetch sports data');
+    }
+  } catch (error) {
+    console.error('Error during data initialization:', error.message);
   }
+
 
   await app.listen(15004);
 }

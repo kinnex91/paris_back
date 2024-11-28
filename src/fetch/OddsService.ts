@@ -202,12 +202,34 @@ async fetchSportsFromAPI() {
   try {
       const geturl = `${this.sportsUrlResults}?apiKey=${this.apiKey}`;
       console.log(`go getch ${geturl} is bypassed`);
-      //const response = await axios.get(geturl);
-      //const sportsData = response.data;
-      //sconsole.log(response.data);
-      //return sportsData;
+      const response = await axios.get(geturl);
+      const sportsData = response.data;
+      console.log(response.data);
+      return sportsData;
 
-      return null;
+      //return null;
+      
+  } catch (error) {
+      console.error('### Fatal Error fetching sports from API:', error.message);
+      //throw new Error('Failed to fetch odds from API');
+  }
+}
+
+
+private readonly urlFetchEventsFromAPI =
+'https://api.the-odds-api.com/v4/sports';
+
+
+async fetchEventsFromAPI(eventName: string) {
+  try {
+      const geturl = `${this.urlFetchEventsFromAPI}/${eventName}/events?apiKey=${this.apiKey}`;
+      console.log(`go fetch Event ${geturl} is bypassed`);
+      const response = await axios.get(geturl);
+      const eventssData = response.data;
+      console.log(response.data);
+      return eventssData;
+
+      //return null;
       
   } catch (error) {
       console.error('### Fatal Error fetching sports from API:', error.message);
