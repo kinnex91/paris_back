@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { SportService } from './sport.service';
 import { Sport } from '../../entities/paris/v1/Sport';
+import { Omit } from 'utility-types'; // Optional if you want to use Omit directly
 
 @Controller('sports')
 export class SportController {
@@ -9,8 +10,11 @@ export class SportController {
   // Get all sports
   @Get()
   async findAll(): Promise<Sport[]> {
-    return this.sportService.findAll();
+    return this.sportService.findAll(); // Returns sports without 'key'
   }
+
+    // Get all sports
+  
 
   // Get a single sport by key
   @Get(':key')

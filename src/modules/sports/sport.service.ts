@@ -50,10 +50,16 @@ export class SportService {
         }
     }
 
+         // Find all sports
+         async findAll(): Promise<Sport[]> {
+          return  this.sportRepository.find();
+         }
+
      // Find all sports
-  async findAll(): Promise<Sport[]> {
-    return this.sportRepository.find();
-  }
+     async findAllLessLey(): Promise<Omit<Sport, 'key'>[]> {
+        const sports = await this.sportRepository.find();
+        return sports.map(({ key, ...rest }) => rest); // Exclude 'key' from the result
+    }
 
   // Find a single sport by key
   async findOne(key: string): Promise<Sport | null> {

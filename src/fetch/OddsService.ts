@@ -43,8 +43,8 @@ export class OddsService {
         try {
             const geturl = `${this.apiUrl}?apiKey=${this.apiKey}&regions=${this.regions}`;
             console.log(`go getch ${geturl} is bypassed`);
-            const response = await axios.get(geturl);
-            const oddsData = response.data;
+            //const response = await axios.get(geturl);
+            //const oddsData = response.data;
             //await this.importOddsData(oddsData); // Appelle la méthode pour traiter les données
         } catch (error) {
             console.error('### Fatal Error fetching odds from API:', error.message);
@@ -163,8 +163,10 @@ export class OddsService {
         try {
             const geturl = `${this.apiUrlResults}?apiKey=${this.apiKey}&regions=${this.regions}`;
             console.log(`go getch ${geturl} is bypassed`);
-            const response = await axios.get(geturl);
-            const oddsData = response.data;
+            //const response = await axios.get(geturl);
+            //const oddsData = response.data;
+
+            return null;
             //await this.importOddsData(oddsData); // Appelle la méthode pour traiter les données
         } catch (error) {
             console.error('### Fatal Error fetching odds from API:', error.message);
@@ -200,11 +202,13 @@ async fetchSportsFromAPI() {
   try {
       const geturl = `${this.sportsUrlResults}?apiKey=${this.apiKey}`;
       console.log(`go getch ${geturl} is bypassed`);
-      const response = await axios.get(geturl);
-      const sportsData = response.data;
-      console.log(response.data);
-      return sportsData;
-      //await this.importOddsData(oddsData); // Appelle la méthode pour traiter les données
+      //const response = await axios.get(geturl);
+      //const sportsData = response.data;
+      //sconsole.log(response.data);
+      //return sportsData;
+
+      return null;
+      
   } catch (error) {
       console.error('### Fatal Error fetching sports from API:', error.message);
       //throw new Error('Failed to fetch odds from API');
