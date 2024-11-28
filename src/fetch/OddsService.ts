@@ -192,5 +192,24 @@ async mapJsonToMatchApiCodeResult(json: any): Promise<MatchApiCodeResult> {
   return match;
 }
 
-      
+private readonly sportsUrlResults =
+'https://api.the-odds-api.com/v4/sports/';
+
+
+async fetchSportsFromAPI() {
+  try {
+      const geturl = `${this.sportsUrlResults}?apiKey=${this.apiKey}`;
+      console.log(`go getch ${geturl} is bypassed`);
+      const response = await axios.get(geturl);
+      const sportsData = response.data;
+      console.log(response.data);
+      return sportsData;
+      //await this.importOddsData(oddsData); // Appelle la méthode pour traiter les données
+  } catch (error) {
+      console.error('### Fatal Error fetching sports from API:', error.message);
+      //throw new Error('Failed to fetch odds from API');
+  }
+}
+
+
 }

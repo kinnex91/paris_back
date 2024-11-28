@@ -605,7 +605,7 @@ export class AuthService {
     } catch (error) {
       console.log(`### Fatal error in ${methodName}`);
       console.log(error);
-      throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
+      throw new HttpException('Une erreur est survenue.', HttpStatus.INTERNAL_SERVER_ERROR);
 
     }
   }

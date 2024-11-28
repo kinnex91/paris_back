@@ -17,6 +17,10 @@ import { Match } from './entities/paris/v1/Match';
 import { Tournament } from './entities/paris/v1/Tournament';
 import { OddsService } from './fetch/OddsService';
 
+import { SportModule } from './modules/sports/sport.module';
+import { SportService } from './modules/sports/sport.service';
+import { Sport } from 'src/entities/paris/v1/Sport';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -32,7 +36,7 @@ import { OddsService } from './fetch/OddsService';
       entities: [__dirname + '/entities/paris/v1/**/**.{ts,js}'],
       synchronize: true,
     }),
-    TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament]), // Enregistrez vos entités ici
+    TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament, Sport]), // Enregistrez vos entités ici
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'defaultSecretKey',
       signOptions: { expiresIn: '1h' },
@@ -46,8 +50,9 @@ import { OddsService } from './fetch/OddsService';
     BetsModule,
     ConfigurationsModule,
     UsersModule,
+    SportModule,
   ],
-  providers: [OddsService], // OddsService est un provider
-  exports: [OddsService], // OddsService est exporté si nécessaire ailleurs
+  providers: [OddsService,SportService], // OddsService est un provider
+  exports: [OddsService,SportService], // OddsService est exporté si nécessaire ailleurs
 })
 export class AppModule {}

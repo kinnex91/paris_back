@@ -1,6 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { OddsService } from './fetch/OddsService';
+import { SportService } from './modules/sports/sport.service';
+
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -19,32 +21,40 @@ async function bootstrap() {
       'https://www.betforfun.devforever.ovh',
       'https://www.concours-pronostics.devforever.ovh',
       'https://concours-pronostics.devforever.ovh',
-         'https://www.sportcompetition.fr',
+      'https://www.sportcompetition.fr',
       'https://sportcompetition.fr',
-         'https://www.sportcompetition-free.com',
-      'https://sportcompetition-free.com'
+      'https://www.sportcompetition-free.com',
+      'https://sportcompetition-free.com',
     ],
 
-    methods: ['GET', 'POST', 'PUT','PATCH', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Access-Control-Allow-Origin'],
     credentials: true,
   });
 
   app.use('/api', (req, res, next) => {
-    //req.headers['origin'] = 'http://localhost:15002';
-    //req.headers['referer'] = 'http://localhost:15002/';
-    //res.header('Access-Control-Allow-Origin', '*');
     res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
     res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     res.header('Access-Control-Allow-Credentials', 'true');
     next();
   });
 
-   // Récupérer l'instance d'OddsService
-   const oddsService = app.get(OddsService);
+  // Get OddsService instance
+  const oddsService = app.get(OddsService);
 
-   // Appeler fetchOddsFromAPI au démarrage
-   await oddsService.fetchOddsFromAPI();
+  // Call fetchOddsFromAPI at startup
+  await oddsService.fetchOddsFromAPI();
+
+  // Get SportService instance
+  const sportService = app.get(SportService);
+
+  // Fetch and import sports data
+  const sportsData = await oddsService.fetchSportsFromAPI();
+  if (sportsData) {
+    await sportService.importSportsData(sportsData);
+  } else {
+    console.error('Failed to fetch sports data');
+  }
 
   await app.listen(15004);
 }
