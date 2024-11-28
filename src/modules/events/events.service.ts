@@ -100,7 +100,7 @@ export class EventService {
 
   async findAll(): Promise<Event[]> {
     const events = await this.eventRepository.find({
-      relations: ['sport'], // Fetch sport relation
+      relations: ['sport','scores'], // Fetch sport relation
     });
   
     if (events.length === 0) {
