@@ -6,6 +6,20 @@ import { Event } from '../../entities/paris/v1/Event';
 export class EventController {
   constructor(private readonly eventService: EventService) {}
 
+  @Get('/scores')
+  async findAllWithScores(): Promise<Event[]> {
+    return this.eventService.findAllWithScores();
+  }
+
+  @Get(':id/scores')
+  async getScores(@Param('id') id: string) {
+    const event = await this.eventService.findOne(id, ['scores']);
+    if (!event) {
+      throw new Error('Event not found');
+    }
+    return event.scores;
+  }
+  
   @Get()
   async findAll(): Promise<Event[]> {
     return this.eventService.findAll();

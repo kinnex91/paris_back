@@ -4,8 +4,10 @@ import {
     Column,
     ManyToOne,
     JoinColumn,
+    OneToMany,
   } from 'typeorm';
   import { Sport } from './Sport';
+import { Score } from './Score';
   
   @Entity('events')
   export class Event {
@@ -15,23 +17,35 @@ import {
     @Column({ name: 'sport_key' })
     sportKey: string; // Foreign key field
   
-    @ManyToOne(() => Sport, (sport) => sport.events, {
-      onDelete: 'CASCADE', // Optional: defines what happens if a Sport is deleted
-      eager: true, // Automatically fetch the related Sport entity
-    })
-    @JoinColumn({ name: 'sport_key', referencedColumnName: 'key' })
-    sport: Sport; // Relation to the Sport entity
+
+
   
-    @Column({ name: 'sport_title' })
+    @Column({ name: 'sport_title', nullable: true , default: null })
     sportTitle: string;
   
-    @Column({ type: 'timestamp', name: 'commence_time' })
+    @Column({ type: 'timestamp', name: 'commence_time', nullable: true , default: null })
     commenceTime: Date;
   
-    @Column({ name: 'home_team' })
+    @Column({ name: 'home_team', nullable: true , default: null })
     homeTeam: string;
   
-    @Column({ name: 'away_team' })
+    @Column({ name: 'away_team', nullable: true , default: null })
     awayTeam: string;
+
+    @Column({ default: false })
+    completed: boolean;
+  
+    @Column({ type: 'timestamp', nullable: true })
+    lastUpdate?: Date | null; // Allow 'null' as a valid value
+
+    @ManyToOne(() => Sport, (sport) => sport.events, {
+      onDelete: 'CASCADE',
+      eager: true, // Automatically fetch the related Sport entity
+    })
+    @JoinColumn({ name: 'sport_key', referencedColumnName: 'key' }) // Link Event.sportKey to Sport.key
+    sport: Sport;
+
+  @OneToMany(() => Score, (score) => score.event, { cascade: true })
+  scores: Score[];
   }
   

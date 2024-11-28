@@ -23,6 +23,8 @@ import { Event } from './entities/paris/v1/Event';
 import { OddsService } from './fetch/OddsService';
 import { SportService } from './modules/sports/sport.service';
 import { EventService } from './modules/events/events.service';
+import { Score } from './entities/paris/v1/Score';
+import { EventController } from './modules/events/events.controller';
 
 @Module({
   imports: [
@@ -37,7 +39,7 @@ import { EventService } from './modules/events/events.service';
       entities: [__dirname + '/entities/paris/v1/**/**.{ts,js}'],
       synchronize: true,
     }),
-    TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament, Sport, Event]),
+    TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament, Sport, Event, Score]),
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'defaultSecretKey',
       signOptions: { expiresIn: '1h' },
@@ -54,5 +56,6 @@ import { EventService } from './modules/events/events.service';
   ],
   providers: [OddsService, SportService, EventService],
   exports: [OddsService, SportService,EventService],
+  controllers: [EventController],
 })
 export class AppModule {}
