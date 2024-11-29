@@ -194,7 +194,7 @@ async mapJsonToMatchApiCodeResult(json: any): Promise<MatchApiCodeResult> {
 }
 
 private readonly sportsUrlResults =
-'https://api.the-odds-api.com/v4/sports/';
+'https://api.the-odds-api.com/v4/sports';
 
 
 async fetchSportsFromAPI() {

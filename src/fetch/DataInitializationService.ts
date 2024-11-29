@@ -15,7 +15,7 @@ export class DataInitializationService {
 
    nbquery = 0;
 
-  @Cron('9 * * * *') // Runs every hour
+   @Cron('22 * * * *') // Runs at the 16th minute of every hour
   async runDataInitialization(): Promise<void> {
     console.log('### Starting data initialization process...');
     

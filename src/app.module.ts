@@ -25,6 +25,8 @@ import { SportService } from './modules/sports/sport.service';
 import { EventService } from './modules/events/events.service';
 import { Score } from './entities/paris/v1/Score';
 import { EventController } from './modules/events/events.controller';
+
+import { DataInitializationService } from './fetch/DataInitializationService';
 import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
@@ -56,7 +58,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     SportModule,
     EventModule,
   ],
-  providers: [OddsService, SportService, EventService],
+  providers: [OddsService, SportService, EventService, DataInitializationService],
   exports: [OddsService, SportService,EventService],
   controllers: [EventController],
 })

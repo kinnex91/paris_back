@@ -106,7 +106,8 @@ export class EventService {
     if (events.length === 0) {
       console.warn('No events found in the database.');
     } else {
-      console.log('###fine#Events fetched successfully');
+      //console.log('###fine#Events fetched successfully');
+      
     }
   
     return events;
