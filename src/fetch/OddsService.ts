@@ -11,6 +11,7 @@ import * as dotenv from 'dotenv';
 import { MatchApiCodeResult } from 'src/entities/paris/v1/MatchApiCodeResult ';
 import { SportService } from 'src/modules/sports/sport.service';
 import { EventService } from 'src/modules/events/events.service';
+import { deprecate } from 'util';
 dotenv.config();
 
 @Injectable()
@@ -174,6 +175,7 @@ export class OddsService {
     }
 
 
+//@deprecated
 async mapJsonToMatchApiCodeResult(json: any): Promise<MatchApiCodeResult> {
   const match = new MatchApiCodeResult();
 

@@ -29,6 +29,11 @@ import { EventController } from './modules/events/events.controller';
 import { DataInitializationService } from './fetch/DataInitializationService';
 import { ScheduleModule } from '@nestjs/schedule';
 
+import { ExpertBet } from './entities/paris/v1/ExpertBet';
+import { Bet } from './entities/paris/v1/Bet';
+import { ExpertMatchesModule } from './modules/expertmatches/expertmatches.module';
+import { ExpertBetsModule } from './modules/expertbets/expertbets.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -43,7 +48,7 @@ import { ScheduleModule } from '@nestjs/schedule';
       synchronize: true,
     }),
     ScheduleModule.forRoot(),
-    TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament, Sport, Event, Score]),
+    TypeOrmModule.forFeature([Market, Bookmaker, Match, Tournament, Sport, Event, Score, ExpertBet, Bet]),
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'defaultSecretKey',
       signOptions: { expiresIn: '1h' },
@@ -57,6 +62,8 @@ import { ScheduleModule } from '@nestjs/schedule';
     ConfigurationsModule,
     SportModule,
     EventModule,
+    ExpertMatchesModule,
+    ExpertBetsModule, 
   ],
   providers: [OddsService, SportService, EventService, DataInitializationService],
   exports: [OddsService, SportService,EventService],

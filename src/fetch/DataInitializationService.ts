@@ -3,7 +3,10 @@ import { Cron } from '@nestjs/schedule';
 import { OddsService } from './OddsService';
 import { SportService } from 'src/modules/sports/sport.service';
 import { EventService } from 'src/modules/events/events.service';
+import * as dotenv from 'dotenv';
 
+dotenv.config();
+const MODEINJECTIONL = process.env.ENV_INJECTIONMODE_PROD_OR_DEBUG_OR_NO;
 
 @Injectable()
 export class DataInitializationService {
@@ -15,17 +18,50 @@ export class DataInitializationService {
 
    nbquery = 0;
 
+   @Cron('0 * * * *') // Runs at the 16th minute of every hour
+   @Cron('55 * * * *') // Runs at the 16th minute of every hour
+   @Cron('50 * * * *') // Runs at the 16th minute of every hour
+   @Cron('45 * * * *') // Runs at the 16th minute of every hour
+   @Cron('40 * * * *') // Runs at the 16th minute of every hour
+   @Cron('35 * * * *') // Runs at the 16th minute of every hour
+   @Cron('30 * * * *') // Runs at the 16th minute of every hour
+   @Cron('25 * * * *') // Runs at the 16th minute of every hour
+   @Cron('15 * * * *') // Runs at the 16th minute of every hour
+   @Cron('5 * * * *') // Runs at the 16th minute of every hour
+   async runDataInitializationSpeLigue1(): Promise<void> {
+     if(MODEINJECTIONL=="NO"){
+       
+       return;
+     }
+     //FEATURES-ZZZ0001 : chercher en base si la date du jour et heure de début maxi a heure actuelle momins 2 heures 30 on a un match de ligue 1 programmé ou en cours
+     this.runDataInitialization("soccer_france_ligue_one");
+
+    }
+
    @Cron('22 * * * *') // Runs at the 16th minute of every hour
-  async runDataInitialization(): Promise<void> {
-    console.log('### Starting data initialization process...');
+  async runDataInitialization(optionalLigue:string = ""): Promise<void> {
+    if(MODEINJECTIONL=="NO"){
+      console.log('### NO Starting data initialization process because INJECTION MODE IS SET TO NO');
+      return;
+    }
+    console.log(`### Starting data initialization process... with mode ${MODEINJECTIONL}`);
     
 
     try {
       // Fetch sports data
       this.nbquery +=1;
-      let sportsData = await this.oddsService.fetchSportsFromAPI();
-      if (sportsData) {
-        await this.sportService.importSportsData(sportsData);
+      let sportsData;
+
+      //on fait ça car la méthode est soit cron une fois par heure : dans ce cas on voudra fetch tout les sports 70 requetes : soit on a delenche par un cron toutes les 5 minutes car un match de ligue 1 est en cours et dans ce cas comme on va fetch toutes les 5 minutes on prefere ne faire que la ligue 1 pour ne pas exploser le consommés de token sur l'api payante
+      if(optionalLigue=="")
+        sportsData = await this.oddsService.fetchSportsFromAPI();
+      else
+        sportsData = "[    {        \"key\": \"soccer_france_ligue_one\" }]";
+
+      if (sportsData || optionalLigue!="") {
+        
+        if(optionalLigue=="")
+          await this.sportService.importSportsData(sportsData);
 
         // For each sport, fetch events data
         for (const sport of sportsData) {
