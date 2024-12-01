@@ -29,7 +29,7 @@ export class DataInitializationService {
    @Cron('15 * * * *') // Runs at the 16th minute of every hour
    @Cron('5 * * * *') // Runs at the 16th minute of every hour
    async runDataInitializationSpeLigue1(): Promise<void> {
-     if(MODEINJECTIONL=="NO"){
+     if(MODEINJECTIONL=="NO" || MODEINJECTIONL=="MINI"){
        
        return;
      }
