@@ -3,10 +3,16 @@ import { AppModule } from './app.module';
 import { OddsService } from './fetch/OddsService';
 import { SportService } from './modules/sports/sport.service';
 import { EventService } from './modules/events/events.service';
+import { Logger } from '@nestjs/common';
 
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    logger: ['log', 'error', 'warn', 'debug', 'verbose'], // Configure les niveaux de log
+  });
+  
+  const logger = new Logger('Bootstrap');
+  logger.log('Application is starting...');
 
   app.enableCors({
     origin: [
@@ -98,6 +104,17 @@ async function bootstrap() {
 
 
   await app.listen(15004);
+  logger.log('Application has started successfully');
 }
+
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Rejection:', reason);
+});
+
 
 bootstrap();

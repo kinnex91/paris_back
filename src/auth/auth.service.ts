@@ -1,3 +1,6 @@
+
+import { LoggerUtils } from 'src/utils/LoggerUtils';
+
 import {
   Injectable,
   ConflictException,
@@ -18,7 +21,6 @@ import * as nodemailer from 'nodemailer';
 import { v4 as uuidv4 } from 'uuid';
 import * as process from 'process';
 import * as dotenv from 'dotenv';
-import { LoggerUtils } from '../utils/LoggerUtils';
 import * as jwt from 'jsonwebtoken';
 import axios from 'axios';
 import { CustomUnauthorizedException } from './exceptions/CustomUnauthorizedException ';
@@ -29,11 +31,13 @@ dotenv.config();
 @Injectable()
 export class AuthService {
 
+
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     private readonly jwtService: JwtService,
     private readonly authMailGenerator: AuthMailGenerator,
+    private readonly logger: LoggerUtils, // Injection gérée par NestJS
   ) { }
 
   private readonly jwtSecret = "" + process.env.SECRET
@@ -94,19 +98,20 @@ export class AuthService {
     return { isAdmin: user.isAdmin };
   }
 
-  async login(email: string, password: string) {
-    const methodName = LoggerUtils.getCurrentMethodName(this, this.login);
+  async login(email: string, password: string, clientIp: string) {
+
 
     try {
-      console.log(`## Debug start ${methodName} for ${email}`);
+     this.logger.logFinnest(this, `## Debug start for ${email}`);
 
       // Search for the user by email
       const user = await this.userRepository.findOneBy({ email });
-      console.log('Utilisateur trouvé :', user);
+      this.logger.logFinnest(this, 'Utilisateur trouvé ');
 
       if (!user) {
-        console.log('#User not found :', email);
-        throw new NotFoundException('An exception occurs');
+        this.logger.logFinnest(this,'#User not found :'+ email);
+        this.logger.logHackedDebug(`This User not found is queried by Adress IP ${clientIp}`,clientIp)
+        throw new NotFoundException('Error occurs.');
       }
 
       console.log('#login services : User found in database ' + user.email);
@@ -175,13 +180,13 @@ export class AuthService {
 
 
       if (error instanceof NotFoundException) {
-        console.log(`## NotFoundException in ${methodName}: ${error.message}`);
+        this.logger.logFinnest(this,`## NotFoundException : ${error.message}`);
         throw new HttpException('An unexpected error occurred', HttpStatus.INTERNAL_SERVER_ERROR);
       }
 
       // Catch other unexpected errors
-      console.log(`### Fatal error in ${methodName}`);
-      console.log(error);
+       this.logger.logFinnest(this, `### Fatal error`);
+       this.logger.logErreur(error);
       throw new HttpException('An unexpected error occurred', HttpStatus.INTERNAL_SERVER_ERROR);
 
     }
@@ -235,22 +240,20 @@ export class AuthService {
   // Méthode d'enregistrement (register)
   async register(createUserDto: User): Promise<User> {
 
-    const methodName = LoggerUtils.getCurrentMethodName(this, this.register);
-
 
     try {
 
-      console.log("### start register");
+      this.logger.logFinnest(this,"### start register");
 
 
       const { email, password } = createUserDto;
-      console.log(`## Debug start ${methodName} for ${email}`);
+      this.logger.logFinnest(this,`## Debug start for ${email}`);
 
 
 
       // Vérification de l'email
       if (!isEmail(email)) {
-        console.log('Invalid email');
+      this.logger.logFinnest(this,'Invalid email');
         throw new BadRequestException('Invalid email format -->' + email);
       }
 
@@ -308,7 +311,7 @@ export class AuthService {
 
       return savedUser;
     } catch (error) {
-      console.log(`### Fatal error in ${methodName}`);
+      this.logger.logFinnest(this,`### Fatal error`);
       console.log(error);
       throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
     }
@@ -322,16 +325,16 @@ export class AuthService {
   // Méthode d'enregistrement (register)
   async registerv3(createUserDto: User, token: string): Promise<User> {
 
-    const methodName = LoggerUtils.getCurrentMethodName(this, this.register);
+    
 
 
     try {
 
-      console.log("### start register");
+     this.logger.logFinnest(this,"### start register");
 
 
       const { email, password } = createUserDto;
-      console.log(`## Debug start ${methodName} for ${email}`);
+      this.logger.logFinnest(this,`## Debug start for ${email}`);
 
 
 
@@ -346,8 +349,8 @@ export class AuthService {
       return (this.register(createUserDto));
 
     } catch (error) {
-      console.log(`### Fatal error in ${methodName}`);
-      console.log(error);
+      this.logger.logFatal(`### Fatal error `);
+      this.logger.logErreur(error);
       throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
@@ -445,11 +448,11 @@ export class AuthService {
   // Vérifier les limites de temps d'inscription pour limiter l'envoi d'emails
   private async checkEmailRateLimit(): Promise<boolean> {
 
-    const methodName = LoggerUtils.getCurrentMethodName(this, this.checkEmailRateLimit);
+    
 
     try {
 
-      console.log(`## Debug start ${methodName}`);
+      this.logger.logFinnest(this, `## Debug start `);
 
 
       const now = Math.floor(Date.now() / 1000);
@@ -486,8 +489,8 @@ export class AuthService {
       return true;
 
     } catch (error) {
-      console.log(`## Error in ${methodName}`);
-      console.log(error);
+      this.logger.logFinnest(this,`## Error`);
+      this.logger.logErreur(error);
       return true;
 
     }
@@ -496,11 +499,10 @@ export class AuthService {
   // Méthode pour envoyer l'email de validation
   async sendVerificationEmail(email: string, token: string): Promise<void> {
 
-    const methodName = LoggerUtils.getCurrentMethodName(this, this.sendVerificationEmail);
-
+    
     try {
 
-      console.log(`## Debug start ${methodName}`);
+      this.logger.logFinnest(this,`## Debug start `);
 
 
 
@@ -530,10 +532,10 @@ export class AuthService {
       transporter.sendMail(mailOptions);
 
     } catch (error) {
-      console.log(`### Fatal error in ${methodName}`);
-      console.log(error);
+      this.logger.logFinnest(this,`### Fatal error`);
+      this.logger.logErreur(error);
       const user = await this.getUserFromToken(token);
-      console.log(`# Debug error in ${methodName} when verify email for ${user.email}`);
+      this.logger.logDebug(`# Debug errorwhen verify email for ${user.email}`);
       throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
 
     }
@@ -544,11 +546,9 @@ export class AuthService {
   // Méthode pour vérifier l'email
   async verifyEmail(token: string): Promise<void> {
 
-    const methodName = LoggerUtils.getCurrentMethodName(this, this.verifyEmail);
+        try {
 
-    try {
-
-      console.log(`## Debug start ${methodName}`);
+      this.logger.logFinnest(this,`## Debug start`);
 
 
 
@@ -563,7 +563,7 @@ export class AuthService {
 
       await this.userRepository.save(user);
     } catch (error) {
-      console.log(`### Fatal error in ${methodName}`);
+       this.logger.logFinnest(this,`### Fatal error`);
       console.log(error);
       throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
 
@@ -573,11 +573,11 @@ export class AuthService {
   // Méthode pour renvoyer un nouveau mot de passe
   async resetPassword(email: string, token: string, password: string, clientIp: string) {
 
-    const methodName = LoggerUtils.getCurrentMethodName(this, this.resetPassword);
+
 
     try {
 
-      console.log(`## Debug start ${methodName}`);
+      this.logger.logFinnest(this, `## Debug start for ${email}`);
 
 
 
@@ -603,7 +603,7 @@ export class AuthService {
 
       return { code : 200 , message: 'Password changed succesfully, please reconnect' };
     } catch (error) {
-      console.log(`### Fatal error in ${methodName}`);
+       this.logger.logFinnest(this,`### Fatal error`);
       console.log(error);
       throw new HttpException('Une erreur est survenue.', HttpStatus.INTERNAL_SERVER_ERROR);
 
@@ -655,12 +655,11 @@ export class AuthService {
   // Méthode d'enregistrement (register)
   async sendVerifypasswordAndValidateCapatcha(email: string, captchaToken: string, clientIp: string) {
 
-    const methodName = LoggerUtils.getCurrentMethodName(this, this.register);
 
 
     try {
 
-      console.log("### start sendVerifypasswordAndValidateCapatcha");
+       this.logger.logFinnest(this,"### start sendVerifypasswordAndValidateCapatcha");
 
       //Fix-Z003 deport verifyCaptcha in
       if(!this.verifyCaptcha(captchaToken)){
@@ -700,8 +699,8 @@ export class AuthService {
       return HttpStatus.OK;
 
     } catch (error) {
-      console.log(`### Fatal error in ${methodName}`);
-      console.log(error);
+      this.logger.logFinnest(this,`### Fatal error`);
+      this.logger.logErreur(error);
       throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
@@ -714,11 +713,9 @@ export class AuthService {
    // Méthode pour envoyer l'email de validation
    async sendForgotPassworResetLinkBydEmail(email: string, token: string, clientIp: string): Promise<void> {
 
-    const methodName = LoggerUtils.getCurrentMethodName(this, this.sendForgotPassworResetLinkBydEmail);
-
     try {
 
-      console.log(`## Debug start ${methodName}`);
+       this.logger.logFinnest(this,`## Debug start`);
 
 
 
@@ -761,10 +758,10 @@ export class AuthService {
       transporter.sendMail(mailOptions);
 
     } catch (error) {
-      console.log(`### Fatal error in ${methodName}`);
-      console.log(error);
+     this.logger.logFinnest(this,`### Fatal error`);
+     this.logger.logErreur(error);
       const user = await this.getUserFromToken(token);
-      console.log(`# Debug error in ${methodName} when send reset password by email for ${user.email}`);
+      this.logger.logDebug(`# Debug error in  when send reset password by email for ${user.email}`);
       throw new HttpException('message', HttpStatus.INTERNAL_SERVER_ERROR);
 
     }

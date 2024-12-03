@@ -33,6 +33,7 @@ import { ExpertBet } from './entities/paris/v1/ExpertBet';
 import { Bet } from './entities/paris/v1/Bet';
 import { ExpertMatchesModule } from './modules/expertmatches/expertmatches.module';
 import { ExpertBetsModule } from './modules/expertbets/expertbets.module';
+import { LoggerUtils } from './utils/LoggerUtils';
 
 @Module({
   imports: [
@@ -65,7 +66,7 @@ import { ExpertBetsModule } from './modules/expertbets/expertbets.module';
     ExpertMatchesModule,
     ExpertBetsModule, 
   ],
-  providers: [OddsService, SportService, EventService, DataInitializationService],
+  providers: [OddsService, SportService, EventService, DataInitializationService, LoggerUtils],
   exports: [OddsService, SportService,EventService],
   controllers: [EventController],
 })

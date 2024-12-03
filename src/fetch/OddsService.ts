@@ -244,7 +244,7 @@ private readonly urlFetchScoresFromAPI =
 async fetchScoreFromAPI(eventName: string) {
   try {
       const geturl = `${this.urlFetchScoresFromAPI}/${eventName}/scores?apiKey=${this.apiKey}`;
-      console.log(`go fetch Event ${geturl} is bypassed`);
+      console.log(`go fetch Scores ${geturl} is bypassed`);
       const response = await axios.get(geturl);
       const scoresData = response.data;
       //console.log(response.data);

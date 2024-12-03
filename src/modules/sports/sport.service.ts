@@ -63,7 +63,11 @@ export class SportService {
 
   // Find a single sport by key
   async findOne(key: string): Promise<Sport | null> {
-    return this.sportRepository.findOne({ where: { key } });
+    console.log('####debug Searching for key:', key); // Log the key being searched
+    const sport = await this.sportRepository.findOne({ where: { key: key } })
+    console.log('####debug Found sport:', sport); // Log the result
+
+    return sport;
   }
 
   // Create a new sport

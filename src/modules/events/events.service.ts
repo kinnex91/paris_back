@@ -17,6 +17,22 @@ export class EventService {
     
   ) {}
 
+  async countRecentEventsForToday(sportTitle: string): Promise<number> {
+    const now = new Date();
+    const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000);
+
+    const count = await this.eventRepository
+      .createQueryBuilder('event')
+      .where('event.sportTitle = :sportTitle', { sportTitle })
+      .andWhere('DATE(event.commenceTime) = :today', {
+        today: now.toISOString().slice(0, 10), // YYYY-MM-DD format
+      })
+      .andWhere('event.commenceTime > :twoHoursAgo', { twoHoursAgo })
+      .getCount();
+
+    return count;
+  }
+  
   async importEventsData(eventsData: any[]): Promise<void> {
     try {
       for (const eventData of eventsData) {
