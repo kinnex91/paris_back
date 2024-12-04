@@ -12,6 +12,8 @@ import { PublicExpertBet} from '../../type/PublicExpertBet';
 import { ExpertBet} from '../../entities/paris/v1/ExpertBet';
 import { Event } from '../../entities/paris/v1/Event';
 import { AuthService } from '../../auth/auth.service';
+import { LoggerUtils } from 'src/utils/LoggerUtils';
+import { Request } from 'express'; // Import the Request type for better typing
 
 @Injectable()
 export class ExpertBetsService {
@@ -19,6 +21,7 @@ export class ExpertBetsService {
     @InjectRepository(ExpertBet)
     private readonly betRepository: Repository<ExpertBet>,
     private readonly authService: AuthService,
+    private readonly logger: LoggerUtils, // Injection gérée par NestJS
   ) {}
 
   // Helper Method: Validate Token
@@ -31,17 +34,26 @@ export class ExpertBetsService {
   }
 
   // Helper Method: Validate User Ownership of a Bet
-  private async validateBetOwnership(betId: number, userId: number): Promise<PublicExpertBet> {
+  private async validateBetOwnership(betId: number, userId: number, clientIp: string): Promise<PublicExpertBet> {
     const bet = await this.betRepository.findOne({
       where: { id: betId },
       relations: ['user'], // Include user to check ownership
     });
 
     if (!bet) {
+
+      this.logger.logFinnest(this,`## Debug : UserId ${userId} acces a bet for him that is not found`)
+      this.logger.logHackedDebug(`${userId} userId ${clientIp} acces a bet for him that is not found`,clientIp);
+
+
+      
       throw new NotFoundException('Bet not found');
     }
 
     if (bet.user.id !== userId) {
+      this.logger.logFinnest(this,`## Debug : UserId ${userId} acces a bet for him that is not his bet`)
+      this.logger.logHackedDebug(`${userId} userId ${clientIp} acces a bet for him that is not his bet`,clientIp);
+
       throw new ForbiddenException('You do not have permission to access this bet');
     }
 
@@ -49,9 +61,10 @@ export class ExpertBetsService {
   }
 
   // Create a new bet
-  async create(data: Partial<ExpertBet>, authorizationHeader: string) {
+  async create(data: Partial<ExpertBet>, authorizationHeader: string,clientIP: string ) {
     try {
       const user = await this.validateToken(authorizationHeader);
+      const email = user.email;
 
       if (!data.expertmatch || !data.expertmatch.uuidEvent) {
         throw new NotFoundException('expertmatch information is missing or invalid');
@@ -68,6 +81,8 @@ export class ExpertBetsService {
       
 
       if (new Date(expertmatch.dateMatch) < new Date()) {
+        this.logger.logFinnest(this,`## Debug : User ${email} tried to modify a POST request to place a bet in expertmode while the match has ever begin`)
+        this.logger.logHackedDebug( `${email} with ${clientIP} try a POST request hack to place a Bet,`,clientIP);
         throw new ForbiddenException('Cannot create a bet for a expertmatch that has already occurred');
       }
       
@@ -96,10 +111,10 @@ export class ExpertBetsService {
   }
 
   // Retrieve a single bet by ID
-  async findOneById(id: number, authorizationHeader: string) {
+  async findOneById(id: number, authorizationHeader: string, clientIP: string) {
     try {
       const user = await this.validateToken(authorizationHeader);
-      const bet = await this.validateBetOwnership(id, user.id);
+      const bet = await this.validateBetOwnership(id, user.id,clientIP);
 
       return bet;
     } catch (error) {
@@ -108,10 +123,11 @@ export class ExpertBetsService {
   }
 
   // Update a bet
-  async update(id: number, data2: Partial<PublicExpertBet>, authorizationHeader: string) {
+  async update(id: number, data2: Partial<PublicExpertBet>, authorizationHeader: string, clientIP: string) {
     try {
       const user = await this.validateToken(authorizationHeader);
-      const bet = await this.validateBetOwnership(id, user.id);
+      const bet = await this.validateBetOwnership(id, user.id, clientIP);
+      const email = user.email;
 
       await this.validateBetEditable(bet.id);
 
@@ -127,25 +143,29 @@ export class ExpertBetsService {
         }
 
         if (new Date(expertmatch.dateMatch) < new Date()) {
+          this.logger.logFinnest(this,`## Debug : User ${email} tried to modify a PATCH request to modify a bet in expertmode while the match has ever begin`)
+          this.logger.logHackedDebug(`${email} with ${clientIP} try a PATCH request hack to modify a Bet`,clientIP);
+
+
           throw new ForbiddenException('Cannot update a bet for a expertmatch that has already occurred');
         }
       }
 
-      data.user = user;
+   
       console.log(`##debug User ${user.email} edited Bet N° ${id}`);
       await this.betRepository.update(id, data);
 
-      return this.findOneById(id, authorizationHeader);
+      return this.findOneById(id, authorizationHeader, clientIP);
     } catch (error) {
       this.handleServiceError(error);
     }
   }
 
   // Delete a bet
-  async delete(id: number, authorizationHeader: string) {
+  async delete(id: number, authorizationHeader: string, clientIP: string) {
     try {
       const user = await this.validateToken(authorizationHeader);
-      const bet = await this.validateBetOwnership(id, user.id);
+      const bet = await this.validateBetOwnership(id, user.id, clientIP);
 
       await this.validateBetEditable(bet.id);
 
