@@ -9,7 +9,7 @@ import { LoggerUtils } from 'src/utils/LoggerUtils';
 
 @Controller('expertbets')
 export class ExpertBetsController {
-  betsService: any;
+
   
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(InactivityMiddleware).forRoutes('*'); // Apply to `bets` routes only
@@ -18,6 +18,8 @@ export class ExpertBetsController {
   (
     private authService: AuthService,
     private readonly logger: LoggerUtils, // Injection gérée par NestJS
+      private readonly expertBetsService: ExpertBetsService,
+    
   ) { }
 
   @Post()
@@ -33,22 +35,30 @@ export class ExpertBetsController {
         : req.headers['x-forwarded-for']) || req.connection.remoteAddress || '';
 
 
-    return this.betsService.create(data, authorizationHeader, clientIp);
+    return this.expertBetsService.create(data, authorizationHeader, clientIp);
   }
 
   @Get()
   findAll(@Headers('Authorization') authorizationHeader: string) {
-    return this.betsService.findAll(authorizationHeader);
+    return this.expertBetsService.findAll(authorizationHeader);
   }
 
   @Get('user/:id')
   findAllForUser(@Param('id') id: number, @Headers('Authorization') authorizationHeader: string) {
-    return this.betsService.findByUserId(id, authorizationHeader);
+    return this.expertBetsService.findByUserId(id, authorizationHeader);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number, @Headers('Authorization') authorizationHeader: string) {
-    return this.betsService.findOneById(id, authorizationHeader);
+  findOne(@Param('id') id: number, @Headers('Authorization') authorizationHeader: string,@Req() req: Request) {
+
+    // Extract the IP address from the request object
+    const clientIp: string =
+      (Array.isArray(req.headers['x-forwarded-for'])
+        ? req.headers['x-forwarded-for'][0]
+        : req.headers['x-forwarded-for']) || req.connection.remoteAddress || '';
+
+
+    return this.expertBetsService.findOneById(id, authorizationHeader,clientIp);
   }
 
   @Patch(':id')
@@ -69,12 +79,22 @@ export class ExpertBetsController {
         ? req.headers['x-forwarded-for'][0]
         : req.headers['x-forwarded-for']) || req.connection.remoteAddress || '';
 
-    return this.betsService.update(id, data, authorizationHeader,clientIp);
+    return this.expertBetsService.update(id, data, authorizationHeader,clientIp);
   }
 
   @Delete(':id')
-  delete(@Param('id') id: number, @Headers('Authorization') authorizationHeader: string) {
-    return this.betsService.delete(id, authorizationHeader);
+  delete(@Param('id') id: number, @Headers('Authorization') authorizationHeader: string,string,@Req() req: Request ) {
+
+     // Extract the IP address from the request object
+     const clientIp: string =
+     (Array.isArray(req.headers['x-forwarded-for'])
+       ? req.headers['x-forwarded-for'][0]
+       : req.headers['x-forwarded-for']) || req.connection.remoteAddress || '';
+
+
+
+
+    return this.expertBetsService.delete(id, authorizationHeader,clientIp);
   }
 
 

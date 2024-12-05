@@ -113,6 +113,10 @@ export class ExpertBetsService {
   // Retrieve a single bet by ID
   async findOneById(id: number, authorizationHeader: string, clientIP: string) {
     try {
+      this.logger.logFinnest(this, "");
+
+      await this.validateToken(authorizationHeader);
+
       const user = await this.validateToken(authorizationHeader);
       const bet = await this.validateBetOwnership(id, user.id,clientIP);
 
@@ -125,6 +129,8 @@ export class ExpertBetsService {
   // Update a bet
   async update(id: number, data2: Partial<PublicExpertBet>, authorizationHeader: string, clientIP: string) {
     try {
+      this.logger.logFinnest(this, "");
+
       const user = await this.validateToken(authorizationHeader);
       const bet = await this.validateBetOwnership(id, user.id, clientIP);
       const email = user.email;
@@ -164,6 +170,10 @@ export class ExpertBetsService {
   // Delete a bet
   async delete(id: number, authorizationHeader: string, clientIP: string) {
     try {
+
+      this.logger.logFinnest(this, "");
+
+
       const user = await this.validateToken(authorizationHeader);
       const bet = await this.validateBetOwnership(id, user.id, clientIP);
 
@@ -186,6 +196,9 @@ export class ExpertBetsService {
   // Retrieve bets by user ID
   async findByUserId(userId: number, authorizationHeader: string) {
     try {
+
+      this.logger.logFinnest(this, "");
+
       const user = await this.validateToken(authorizationHeader);
 
       if (Number(user.id) !== Number(userId)){
@@ -199,6 +212,7 @@ export class ExpertBetsService {
         relations: ['user', 'expertmatch'],
       });
     } catch (error) {
+      this.logger.logErreur(error);
       this.handleServiceError(error);
     }
   }

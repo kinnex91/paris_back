@@ -211,6 +211,78 @@ export class DataInitializationService {
     this.logger.logFinnest(this, 'Data initialization process complete.');
   }
 
+  @Cron('34 6 * * 3') // Runs at each Wednsday the 6H34 minute of eery day not h35 cause 35 is for Ligue 1 Ubert Eats that rise each five minutes
+  async runDataDaysInitializationWedsnday6h34(): Promise<void> {
+    this.logger.logFinnest(this, "");
+    return this.runDataDaysInitialization();
+
+  }
+
+  @Cron('34 10 * * 6') // Runs at each Saturday the 10H34 minute of eery day not h35 cause 35 is for Ligue 1 Ubert Eats that rise each five minutes
+  async runDataDaysInitializationSaturday10h34(): Promise<void> {
+    this.logger.logFinnest(this, "");
+    return this.runDataDaysInitialization();
+
+  }
+
+  async runDataDaysInitialization(): Promise<void> {
+    if (MODEINJECTIONL == "NO") {
+      this.logger.logFinnest(this, '### NO Starting data initialization process because INJECTION MODE IS SET TO NO');
+      return;
+    }
+    this.logger.logFinnest(this, `### Starting data initialization process... with mode ${MODEINJECTIONL}`);
+
+
+    try {
+      // Fetch sports data
+      let sportsDataLocal = await this.oddsService.fetchSportsFromAPI();
+
+
+
+
+
+
+      this.logger.logFinnestData(this, "#### sport data is +" + sportsDataLocal);
+      // For each sport, fetch events data
+      for (const sport of sportsDataLocal) {
+        try {
+          this.logger.logFinnest(this, '#debug#datalog#' + `Processing sport: ${sport.key}`);
+          const existingSport = await this.sportService.findOne(sport.key);
+          if (existingSport) {
+            // Fetch events data
+            this.nbquery += 1;
+            const eventsData = await this.oddsService.fetchEventsFromAPI(existingSport.key);
+            if (eventsData) {
+              await this.eventService.importEventsData(eventsData);
+
+          
+
+              // Fetch scores data
+              this.logger.logFinnest(this, '#debug#datalog#' + `Fetching scores for sport: ${existingSport.key}`);
+              this.nbquery += 1;
+              const scoreData = await this.oddsService.fetchScoreFromAPI(existingSport.key);
+              if (scoreData) {
+                await this.eventService.updateScores(scoreData);
+              } else {
+                this.logger.logErreur(`Failed to fetch score data for sport: ${existingSport.key}`);
+              }
+            } else {
+              this.logger.logErreur(`Failed to fetch events data for sport: ${existingSport.key}`);
+            }
+          }
+        } catch (error) {
+          this.logger.logCritical(`Error processing sport: ${sport.key}` + error.message);
+        }
+      }
+
+    } catch (error) {
+      this.logger.logCritical('Error during data initialization:' + error.message);
+    } finally {
+      this.logger.logFinnest(this, 'this,#ingo#data"' + "Total query API odd is " + this.nbquery);
+    }
+    this.logger.logFinnest(this, 'Data initialization process complete.');
+  }
+
   isAnyMatchHasBegan(eventFetched: string, matches: any[]): boolean {
     const now = new Date();
     const nowTimestamp = now.getTime();

@@ -202,7 +202,7 @@ private readonly sportsUrlResults =
 async fetchSportsFromAPI() {
   try {
       const geturl = `${this.sportsUrlResults}?apiKey=${this.apiKey}`;
-      console.log(`go getch ${geturl} is bypassed`);
+      console.log(`go fetchSportsFromAPI ${geturl} `);
       const response = await axios.get(geturl);
       const sportsData = response.data;
       //console.log("#data#debug" + response.data);
@@ -224,10 +224,10 @@ private readonly urlFetchEventsFromAPI =
 async fetchEventsFromAPI(eventName: string) {
   try {
       const geturl = `${this.urlFetchEventsFromAPI}/${eventName}/events?apiKey=${this.apiKey}`;
-      console.log(`go fetch Event ${geturl} is bypassed`);
+      console.log(`go fetchEventsFromAPI ${geturl}`);
       const response = await axios.get(geturl);
       const eventssData = response.data;
-      //console.log(response.data);
+      console.log(eventssData);
       return eventssData;
 
       //return null;
@@ -244,10 +244,30 @@ private readonly urlFetchScoresFromAPI =
 async fetchScoreFromAPI(eventName: string) {
   try {
       const geturl = `${this.urlFetchScoresFromAPI}/${eventName}/scores?apiKey=${this.apiKey}`;
-      console.log(`go fetch Scores ${geturl} is bypassed`);
+      console.log(`go fetchScoreFromAPI ${geturl}`);
       const response = await axios.get(geturl);
       const scoresData = response.data;
-      //console.log(response.data);
+      console.log(response.data);
+      return scoresData;
+
+      //return null;
+      
+  } catch (error) {
+      console.error('### Fatal Error fetching sports from API:', error.message);
+      //throw new Error('Failed to fetch odds from API');
+  }
+}
+
+private readonly urlFetchHistorical3DaysScoresFromAPI =
+'https://api.the-odds-api.com/v4/sports';
+//exemple https://api.the-odds-api.com/v4/sports/americanfootball_nfl/scores?apiKey=....
+async fetchHistorical3DaysScoreFromAPI(eventName: string) {
+  try {
+      const geturl = `${this.urlFetchHistorical3DaysScoresFromAPI}/${eventName}/scores?apiKey=${this.apiKey}&daysFrom=3`;
+      console.log(`go etchHistorical3DaysScoreFromAPI ${geturl}`);
+      const response = await axios.get(geturl);
+      const scoresData = response.data;
+      console.log(response.data);
       return scoresData;
 
       //return null;

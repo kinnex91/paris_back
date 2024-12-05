@@ -7,6 +7,7 @@ import { AuthModule } from '../../auth/auth.module'; // Import AuthModule
 import { AuthService } from '../../auth/auth.service';
 import { InactivityMiddleware } from '../../middlewares/inactivity.middleware';
 import { Event } from 'src/entities/paris/v1/Event';
+import { LoggerUtils } from 'src/utils/LoggerUtils';
 
 @Module({
   imports: [
@@ -14,6 +15,6 @@ import { Event } from 'src/entities/paris/v1/Event';
     AuthModule, // Import AuthModule to access AuthService
   ],
   controllers: [ExpertBetsController],
-  providers: [ExpertBetsService],
+  providers: [ExpertBetsService, LoggerUtils],
 })
 export class ExpertBetsModule {}
