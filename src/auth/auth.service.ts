@@ -173,6 +173,7 @@ export class AuthService {
       return { jwt, user: userWithoutPassword };
     } catch (error) {
 
+      
       if (error instanceof CustomUnauthorizedException) {
 
         throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);

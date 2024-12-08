@@ -225,6 +225,13 @@ export class DataInitializationService {
 
   }
 
+  @Cron('34 15 * * 0') // Runs at each Saturday the 10H34 minute of eery day not h35 cause 35 is for Ligue 1 Ubert Eats that rise each five minutes
+  async runDataDaysInitializationSunday150h34(): Promise<void> {
+    this.logger.logFinnest(this, "");
+    return this.runDataDaysInitialization();
+
+  }
+
   async runDataDaysInitialization(): Promise<void> {
     if (MODEINJECTIONL == "NO") {
       this.logger.logFinnest(this, '### NO Starting data initialization process because INJECTION MODE IS SET TO NO');
@@ -260,7 +267,7 @@ export class DataInitializationService {
               // Fetch scores data
               this.logger.logFinnest(this, '#debug#datalog#' + `Fetching scores for sport: ${existingSport.key}`);
               this.nbquery += 1;
-              const scoreData = await this.oddsService.fetchScoreFromAPI(existingSport.key);
+              const scoreData = await this.oddsService.fetchHistorical3DaysScoreFromAPI(existingSport.key);
               if (scoreData) {
                 await this.eventService.updateScores(scoreData);
               } else {
